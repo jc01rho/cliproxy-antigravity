@@ -363,6 +363,7 @@ func streamCouldBeErrorBanner(lower string) bool {
 		agyEligibilityPrefix,
 		agyTOsBannerPrefix,
 		agyWeeklyLimitPrefix,
+		agyThirdPartyLimitPrefix,
 	} {
 		if strings.HasPrefix(prefix, lower) || strings.HasPrefix(lower, prefix) {
 			return true

@@ -226,6 +226,7 @@ func TestACPDeferredStreamStart(t *testing.T) {
 	}{
 		{"capacity", "⚠ Our servers are experiencing high traffic right now, please try again in a minute. (UNAVAILABLE (code 503): No capacity available for model test on the server)", "agy_upstream_unavailable", 503},
 		{"quota", "⚠ Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 30m.", "agy_rate_limit", 429},
+		{"third-party-limit", "⚠ 5-hour third-party usage limit reached. Switch to Gemini models or wait for your limit to reset. Resets in 30m.", "agy_rate_limit", 429},
 		{"not-found", observedNotFound, "agy_upstream_not_found", 502},
 		{"malformed", malformedEditCall, "invalid_tool_call", 502},
 		{"text", "answer", "", 0},

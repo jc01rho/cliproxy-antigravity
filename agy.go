@@ -1490,6 +1490,10 @@ const (
 	agyEligibilityPrefix = "eligibility check failed"
 	agyTOsBannerPrefix   = "this service has been disabled in this account"
 	agyWeeklyLimitPrefix = "antigravity weekly limit for "
+	// agyThirdPartyLimitPrefix starts the rolling limit banner for non-Gemini
+	// models: "⚠ 5-hour third-party usage limit reached. Switch to Gemini models
+	// or wait for your limit to reset. Resets in 1h9m59s."
+	agyThirdPartyLimitPrefix = "5-hour third-party usage limit reached"
 )
 
 func agyWarningBody(msg string) string {
@@ -1623,7 +1627,9 @@ func agyErrorBanner(msg string) bool {
 	body := agyWarningBody(t)
 	quotaBanner := (strings.HasPrefix(body, "individual quota reached") &&
 		(strings.Contains(body, "upgrade your subscription") || strings.Contains(body, "resets in"))) ||
-		(strings.HasPrefix(body, agyWeeklyLimitPrefix) && strings.Contains(body, "exhausted"))
+		(strings.HasPrefix(body, agyWeeklyLimitPrefix) && strings.Contains(body, "exhausted")) ||
+		(strings.HasPrefix(body, agyThirdPartyLimitPrefix) &&
+			(strings.Contains(body, "resets in") || strings.Contains(body, "wait for your limit to reset")))
 	return body == agyNotFoundBanner || agyIdleBanner(body, false) || agyCapacityBanner(body) || quotaBanner || agyAccountNotEligible(body) ||
 		agyTOSViolation(body) || agyLicenseUnavailable(body)
 }
@@ -1718,7 +1724,7 @@ func classifyAgyFailure(err error, structured agyStructuredError, hasStructured 
 		return agyLicenseUnavailableError(msg, currentConfig().AutoDisableInvalidLicense)
 	case !hasStructured && agyAccountNotEligible(msg):
 		return agyAccountNotEligibleError(msg)
-	case strings.Contains(lower, "quota"), strings.Contains(lower, "rate limit"), strings.Contains(lower, "too many requests"), strings.Contains(lower, "resource_exhausted"), strings.Contains(lower, "weekly limit"):
+	case strings.Contains(lower, "quota"), strings.Contains(lower, "rate limit"), strings.Contains(lower, "too many requests"), strings.Contains(lower, "resource_exhausted"), strings.Contains(lower, "weekly limit"), strings.Contains(lower, "usage limit reached"):
 		// An exhausted individual quota can report days until reset; cool the
 		// credential until then so every request does not retry a dead account.
 		if reset := agyQuotaReset(msg); reset > 0 {
