@@ -232,6 +232,11 @@ func TestClassifyAgyErrorStructured(t *testing.T) {
 		t.Fatalf("duplicated message: %q", pe.Message)
 	}
 
+	thirdParty := "⚠ 5-hour third-party usage limit reached. Switch to Gemini models or wait for your limit to reset. Resets in 1h9m59s."
+	if pe := asPluginError(classifyAgyError(errors.New(thirdParty), "")); pe.Code != "agy_rate_limit" || pe.HTTPStatus != http.StatusTooManyRequests || !pe.Retryable || pe.RetryAfterSeconds != 4199 {
+		t.Fatalf("third-party limit banner: %#v", pe)
+	}
+
 	timeout := `AGY_ERROR: {"short_error":"print timeout after 30s","status":"DEADLINE_EXCEEDED","retryable":false,"reason":"print_timeout"}`
 	if pe := asPluginError(classifyAgyError(errors.New("print timeout after 30s"), timeout)); pe.HTTPStatus != http.StatusGatewayTimeout {
 		t.Fatalf("timeout status = %d", pe.HTTPStatus)

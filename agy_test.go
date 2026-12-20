@@ -844,6 +844,8 @@ func TestAgyErrorBanner(t *testing.T) {
 		{"⚠ A violation of Terms of Service can lead to account suspension; please review the policy.", false},
 		{"⚠ You do not have a valid license of this product. Please contact your administrator to request a license. Also, please try using the latest version and logging in again.", true},
 		{"⚠ Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 98h43m51s.", true},
+		{"⚠ 5-hour third-party usage limit reached. Switch to Gemini models or wait for your limit to reset. Resets in 1h9m59s.", true},
+		{"⚠ 5-hour third-party usage limit reached is a figure the dashboard reports.", false},
 		{"⚠ Antigravity weekly limit for Gemini Models is exhausted; resets at 2026-12-08T14:15:22Z (in 93h25m0s)", true},
 		{"⚠ Eligibility check failed: Your current account is not eligible for Antigravity. Verify your account to continue.", true},
 		{"⚠ Individual quota reached is a dashboard metric you can monitor.", false},
